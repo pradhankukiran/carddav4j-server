@@ -31,4 +31,10 @@ class Carddav4jServerApplicationTests {
 				.andExpect(jsonPath("$.publicBaseUrl", equalTo("http://localhost:8080")));
 	}
 
+	@Test
+	void nonPublicApiRoutesRequireAuthentication() throws Exception {
+		mockMvc.perform(get("/api/me"))
+				.andExpect(status().isUnauthorized());
+	}
+
 }
