@@ -18,6 +18,8 @@ Done when:
 
 ## Phase 1: Backend Skeleton
 
+Status: complete.
+
 Deliver:
 
 - Spring Boot project.

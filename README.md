@@ -46,6 +46,29 @@ This app does not focus on an admin panel. Regular users use the UI to:
 - `carddav`: backend module responsible for DAV/CardDAV XML behavior.
 - `docs`: implementation notes and handoff instructions.
 
+## Backend Quick Start
+
+```bash
+cd backend
+./mvnw test
+./mvnw spring-boot:run
+```
+
+Health checks:
+
+```bash
+curl http://localhost:8080/api/health
+curl http://localhost:8080/actuator/health
+```
+
+Docker:
+
+```bash
+cd backend
+docker build -t carddav4j-server:phase1 .
+docker run --rm -p 18080:8080 carddav4j-server:phase1
+```
+
 ## Recommended Stack
 
 Frontend:
@@ -77,6 +100,7 @@ Storage:
 - [Product Brief](docs/PRODUCT_BRIEF.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Phase 0 Foundation](docs/PHASE_0_FOUNDATION.md)
+- [Phase 1 Backend Skeleton](docs/PHASE_1_BACKEND_SKELETON.md)
 - [Backend Module](docs/BACKEND.md)
 - [Frontend Module](docs/FRONTEND.md)
 - [CardDAV Protocol Scope](docs/CARDDAV_PROTOCOL.md)

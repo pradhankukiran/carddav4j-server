@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: carddav4j-server
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8080}
+  frontend-origin: ${APP_FRONTEND_ORIGIN:http://localhost:3000}
+  storage-path: ${APP_STORAGE_PATH:./local-data/carddav4j}
+  seed-users: ${APP_SEED_USERS:true}
+

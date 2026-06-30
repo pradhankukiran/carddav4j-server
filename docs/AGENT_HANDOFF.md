@@ -30,13 +30,14 @@ carddav4j-server/
   docs/
 ```
 
-Next implement the backend skeleton:
+The backend skeleton now exists. Next implement Phase 2 auth:
 
-1. Spring Boot Maven project.
-2. Dockerfile.
-3. `/actuator/health`.
-4. config properties.
-5. test setup.
+1. Add Spring Security.
+2. Add register/login endpoints.
+3. Add password hashing.
+4. Add current-user endpoint.
+5. Add Basic Auth support for future CardDAV clients.
+6. Add seeded users for local demo.
 
 ## Keep Scope Tight
 
