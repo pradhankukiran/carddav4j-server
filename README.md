@@ -66,9 +66,9 @@ Auth smoke test:
 ```bash
 curl -X POST http://localhost:8080/api/auth/register \
   -H 'Content-Type: application/json' \
-  -d '{"username":"alice","displayName":"Alice Example","password":"password123"}'
+  -d '{"username":"charlie","displayName":"Charlie Example","password":"password123"}'
 
-curl -u alice:password123 http://localhost:8080/api/me
+curl -u charlie:password123 http://localhost:8080/api/me
 ```
 
 Docker:

@@ -53,8 +53,8 @@ GET  /api/me
 curl -X POST http://localhost:8080/api/auth/register \
   -H 'Content-Type: application/json' \
   -d '{
-    "username": "alice",
-    "displayName": "Alice Example",
+    "username": "charlie",
+    "displayName": "Charlie Example",
     "password": "password123"
   }'
 ```
@@ -63,8 +63,8 @@ Response:
 
 ```json
 {
-  "username": "alice",
-  "displayName": "Alice Example"
+  "username": "charlie",
+  "displayName": "Charlie Example"
 }
 ```
 
@@ -74,7 +74,7 @@ Response:
 curl -i -X POST http://localhost:8080/api/auth/login \
   -H 'Content-Type: application/json' \
   -d '{
-    "username": "alice",
+    "username": "charlie",
     "password": "password123"
   }'
 ```
@@ -149,4 +149,3 @@ Phase 3 should add storage foundations for address books and contacts:
 - contact `.vcf` file layout
 - ETag service
 - filesystem integration tests
-
