@@ -2,6 +2,7 @@ package com.carddav4j.server.shared;
 
 import com.carddav4j.server.addressbook.AddressBookNotFoundException;
 import com.carddav4j.server.addressbook.DuplicateAddressBookException;
+import com.carddav4j.server.contacts.ContactNotFoundException;
 import com.carddav4j.server.users.DuplicateUserException;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,11 @@ public class ProblemDetailsExceptionHandler {
     @ExceptionHandler(AddressBookNotFoundException.class)
     ResponseEntity<ApiError> handleAddressBookNotFound(AddressBookNotFoundException exception) {
         return error("ADDRESS_BOOK_NOT_FOUND", exception.getMessage(), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(ContactNotFoundException.class)
+    ResponseEntity<ApiError> handleContactNotFound(ContactNotFoundException exception) {
+        return error("CONTACT_NOT_FOUND", exception.getMessage(), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
