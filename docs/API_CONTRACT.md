@@ -44,16 +44,28 @@ Request:
 }
 ```
 
-Response options:
+Response:
 
-- Set an HTTP-only cookie, or
-- return a bearer token.
+```json
+{
+  "username": "alice",
+  "displayName": "Alice Example"
+}
+```
 
-Prefer HTTP-only cookie for web UI sessions.
+The backend stores the Spring Security context in the HTTP session for browser clients.
+
+Protected API routes also support HTTP Basic Auth for DAV-style clients.
 
 ### POST /api/auth/logout
 
 Ends the current web session.
+
+Response:
+
+```text
+204 No Content
+```
 
 ### GET /api/me
 
@@ -219,4 +231,3 @@ Content-Disposition: attachment; filename="personal.vcf"
 ```
 
 Body contains one or more vCards.
-

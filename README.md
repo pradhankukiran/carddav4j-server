@@ -61,6 +61,16 @@ curl http://localhost:8080/api/health
 curl http://localhost:8080/actuator/health
 ```
 
+Auth smoke test:
+
+```bash
+curl -X POST http://localhost:8080/api/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"alice","displayName":"Alice Example","password":"password123"}'
+
+curl -u alice:password123 http://localhost:8080/api/me
+```
+
 Docker:
 
 ```bash
@@ -101,6 +111,7 @@ Storage:
 - [Architecture](docs/ARCHITECTURE.md)
 - [Phase 0 Foundation](docs/PHASE_0_FOUNDATION.md)
 - [Phase 1 Backend Skeleton](docs/PHASE_1_BACKEND_SKELETON.md)
+- [Phase 2 Auth And Users](docs/PHASE_2_AUTH_AND_USERS.md)
 - [Backend Module](docs/BACKEND.md)
 - [Frontend Module](docs/FRONTEND.md)
 - [CardDAV Protocol Scope](docs/CARDDAV_PROTOCOL.md)

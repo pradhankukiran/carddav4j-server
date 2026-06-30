@@ -30,14 +30,13 @@ carddav4j-server/
   docs/
 ```
 
-The backend skeleton now exists. Next implement Phase 2 auth:
+The backend skeleton and Phase 2 auth now exist. Next implement Phase 3 filesystem storage:
 
-1. Add Spring Security.
-2. Add register/login endpoints.
-3. Add password hashing.
-4. Add current-user endpoint.
-5. Add Basic Auth support for future CardDAV clients.
-6. Add seeded users for local demo.
+1. Add safe path policy.
+2. Add address book metadata model.
+3. Add contact `.vcf` storage layout.
+4. Add ETag service.
+5. Add filesystem integration tests.
 
 ## Keep Scope Tight
 

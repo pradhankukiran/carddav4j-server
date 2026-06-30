@@ -19,6 +19,16 @@ CardDAV clients:
 - use HTTP Basic Auth
 - same username/password as web login for MVP
 
+Current implementation:
+
+- users are stored in `APP_STORAGE_PATH/users.json`
+- passwords are hashed with BCrypt
+- `POST /api/auth/register` creates users
+- `POST /api/auth/login` authenticates browser users into a server-side session
+- `GET /api/me` returns the current user
+- HTTP Basic Auth works on protected routes and will be used by CardDAV endpoints
+- `APP_SEED_USERS=true` creates `alice/password123` and `bob/password123`
+
 ## Security Notes
 
 Passwords must be hashed using BCrypt or Argon2.
@@ -71,4 +81,3 @@ Users can access:
 - address books shared with them, if sharing is implemented
 
 Write operations require write permission.
-

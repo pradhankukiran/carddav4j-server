@@ -37,6 +37,8 @@ Done when:
 
 ## Phase 2: Auth And Users
 
+Status: complete.
+
 Deliver:
 
 - Register/login endpoints.
