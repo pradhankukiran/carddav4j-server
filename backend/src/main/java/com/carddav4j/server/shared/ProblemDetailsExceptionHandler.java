@@ -1,5 +1,7 @@
 package com.carddav4j.server.shared;
 
+import com.carddav4j.server.addressbook.AddressBookNotFoundException;
+import com.carddav4j.server.addressbook.DuplicateAddressBookException;
 import com.carddav4j.server.users.DuplicateUserException;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
@@ -16,6 +18,16 @@ public class ProblemDetailsExceptionHandler {
     @ExceptionHandler(DuplicateUserException.class)
     ResponseEntity<ApiError> handleDuplicateUser(DuplicateUserException exception) {
         return error("USER_ALREADY_EXISTS", exception.getMessage(), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(DuplicateAddressBookException.class)
+    ResponseEntity<ApiError> handleDuplicateAddressBook(DuplicateAddressBookException exception) {
+        return error("ADDRESS_BOOK_ALREADY_EXISTS", exception.getMessage(), HttpStatus.CONFLICT);
+    }
+
+    @ExceptionHandler(AddressBookNotFoundException.class)
+    ResponseEntity<ApiError> handleAddressBookNotFound(AddressBookNotFoundException exception) {
+        return error("ADDRESS_BOOK_NOT_FOUND", exception.getMessage(), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
