@@ -1,6 +1,9 @@
 package com.carddav4j.server.contacts;
 
 import com.carddav4j.server.addressbook.AddressBookService;
+import ezvcard.VCard;
+import ezvcard.property.Uid;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -57,6 +60,38 @@ public class ContactService {
         contactRepository.delete(ownerUsername, addressBookSlug, contactId);
     }
 
+    public ContactImportResult importContacts(String ownerUsername, String addressBookSlug, String vcardText) {
+        addressBookService.getMetadata(ownerUsername, addressBookSlug);
+        List<VCard> vcards = contactMapper.parseAll(vcardText);
+        List<String> errors = new ArrayList<>();
+        int imported = 0;
+        int skipped = 0;
+
+        for (int index = 0; index < vcards.size(); index++) {
+            VCard vcard = vcards.get(index);
+            ContactFields fields = contactMapper.toFields(vcard);
+            if (fields.fullName() == null || fields.fullName().isBlank()) {
+                skipped++;
+                errors.add("Contact " + (index + 1) + " is missing fullName");
+                continue;
+            }
+
+            String contactId = contactIdFromUidOrNew(vcard.getUid());
+            String normalizedVcard = contactMapper.ensureUidAndWrite(vcard, contactId);
+            contactRepository.save(ownerUsername, addressBookSlug, contactId, normalizedVcard);
+            imported++;
+        }
+
+        return new ContactImportResult(imported, skipped, errors);
+    }
+
+    public String exportContacts(String ownerUsername, String addressBookSlug) {
+        addressBookService.getMetadata(ownerUsername, addressBookSlug);
+        return contactRepository.findAll(ownerUsername, addressBookSlug).stream()
+                .map(ContactResource::vcard)
+                .reduce("", String::concat);
+    }
+
     private ContactResource getResource(String ownerUsername, String addressBookSlug, String contactId) {
         return contactRepository.findById(ownerUsername, addressBookSlug, contactId)
                 .orElseThrow(() -> new ContactNotFoundException(ownerUsername, addressBookSlug, contactId));
@@ -83,5 +118,16 @@ public class ContactService {
 
     private boolean contains(String value, String query) {
         return value != null && value.toLowerCase(Locale.ROOT).contains(query);
+    }
+
+    private String contactIdFromUidOrNew(Uid uid) {
+        if (uid != null && uid.getValue() != null) {
+            try {
+                return UUID.fromString(uid.getValue()).toString();
+            } catch (IllegalArgumentException ignored) {
+                // External vCards often use non-UUID UIDs. Keep local filenames safe.
+            }
+        }
+        return UUID.randomUUID().toString();
     }
 }
