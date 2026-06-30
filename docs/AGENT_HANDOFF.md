@@ -30,13 +30,14 @@ carddav4j-server/
   docs/
 ```
 
-The backend skeleton, Phase 2 auth, and Phase 3 filesystem storage now exist. Next implement Phase 4 REST address book and contact APIs:
+The backend skeleton, auth, filesystem storage, and REST address book/contact APIs now exist. Next implement Phase 5 frontend UI:
 
-1. Add address book CRUD endpoints under `/api/address-books`.
-2. Add contact CRUD endpoints under `/api/address-books/{bookId}/contacts`.
-3. Add JSON contact request/response models.
-4. Add `ez-vcard` mapping for contact JSON to `.vcf`.
-5. Add import/export `.vcf`.
+1. Create the Next.js frontend project.
+2. Add GOV.UK Design System styles.
+3. Add login/register screens.
+4. Add address book and contact management screens.
+5. Add import/export actions.
+6. Add CardDAV connection details page.
 
 ## Keep Scope Tight
 
@@ -44,10 +45,9 @@ Do not start by building advanced CardDAV sync, sharing, or admin features.
 
 Build in this order:
 
-1. REST contact management.
-2. Next.js UI.
-3. CardDAV methods needed by Thunderbird.
-4. Deployment.
+1. Next.js UI.
+2. CardDAV methods needed by Thunderbird.
+3. Deployment.
 
 ## Naming
 

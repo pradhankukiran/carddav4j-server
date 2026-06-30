@@ -74,6 +74,8 @@ Done when:
 
 ## Phase 4: REST Address Book And Contact API
 
+Status: complete.
+
 Deliver:
 
 - Address book CRUD.
