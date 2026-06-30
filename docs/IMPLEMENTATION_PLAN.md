@@ -1,5 +1,21 @@
 # Implementation Plan
 
+## Phase 0: Project Foundation
+
+Deliver:
+
+- Monorepo directories for `backend` and `frontend`.
+- Root `.gitignore`.
+- Root `.editorconfig`.
+- Root `.env.example`.
+- Documentation for repo conventions.
+
+Done when:
+
+- repo structure is ready for backend/frontend implementation.
+- generated local data and build outputs are ignored.
+- working tree is clean after commit.
+
 ## Phase 1: Backend Skeleton
 
 Deliver:
@@ -134,4 +150,3 @@ Deliver:
 Done when:
 
 - Demo flow is clean enough to send to a client.
-

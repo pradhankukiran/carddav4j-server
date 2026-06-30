@@ -76,6 +76,7 @@ Storage:
 
 - [Product Brief](docs/PRODUCT_BRIEF.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Phase 0 Foundation](docs/PHASE_0_FOUNDATION.md)
 - [Backend Module](docs/BACKEND.md)
 - [Frontend Module](docs/FRONTEND.md)
 - [CardDAV Protocol Scope](docs/CARDDAV_PROTOCOL.md)
@@ -86,4 +87,3 @@ Storage:
 - [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
 - [Acceptance Tests](docs/ACCEPTANCE_TESTS.md)
 - [Agent Handoff](docs/AGENT_HANDOFF.md)
-

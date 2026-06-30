@@ -21,7 +21,7 @@ It should be a Java/Spring Boot CardDAV server with a Next.js frontend. It is re
 
 ## Recommended First Implementation Step
 
-Create the actual repo structure:
+The repo structure now exists:
 
 ```text
 carddav4j-server/
@@ -30,7 +30,7 @@ carddav4j-server/
   docs/
 ```
 
-Then implement the backend skeleton first:
+Next implement the backend skeleton:
 
 1. Spring Boot Maven project.
 2. Dockerfile.
@@ -102,4 +102,3 @@ I built CardDAV4J Server as a Spring Boot implementation in the same DAV protoco
 - Spring Boot Basic Auth
 - Railway Docker volume
 - GOV.UK Design System Next.js
-
