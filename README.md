@@ -79,6 +79,23 @@ docker build -t carddav4j-server:phase1 .
 docker run --rm -p 18080:8080 carddav4j-server:phase1
 ```
 
+## Frontend Quick Start
+
+```bash
+cd frontend
+npm install
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8080 npm run dev
+```
+
+The frontend expects the backend REST API at `NEXT_PUBLIC_API_BASE_URL`.
+
+For local demo users, start the backend with `APP_SEED_USERS=true` and sign in with:
+
+```text
+alice / password123
+bob / password123
+```
+
 ## Recommended Stack
 
 Frontend:
@@ -114,6 +131,7 @@ Storage:
 - [Phase 2 Auth And Users](docs/PHASE_2_AUTH_AND_USERS.md)
 - [Phase 3 Filesystem Storage](docs/PHASE_3_FILESYSTEM_STORAGE.md)
 - [Phase 4 REST API](docs/PHASE_4_REST_API.md)
+- [Phase 5 Frontend UI](docs/PHASE_5_FRONTEND_UI.md)
 - [Backend Module](docs/BACKEND.md)
 - [Frontend Module](docs/FRONTEND.md)
 - [CardDAV Protocol Scope](docs/CARDDAV_PROTOCOL.md)

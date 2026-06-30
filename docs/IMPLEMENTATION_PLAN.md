@@ -92,6 +92,8 @@ Done when:
 
 ## Phase 5: Frontend UI
 
+Status: complete.
+
 Deliver:
 
 - Next.js project.
@@ -109,6 +111,8 @@ Done when:
 - UI uses backend REST API only.
 
 ## Phase 6: CardDAV Core
+
+Status: next.
 
 Deliver:
 

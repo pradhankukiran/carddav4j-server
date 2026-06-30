@@ -30,14 +30,15 @@ carddav4j-server/
   docs/
 ```
 
-The backend skeleton, auth, filesystem storage, and REST address book/contact APIs now exist. Next implement Phase 5 frontend UI:
+The backend skeleton, auth, filesystem storage, REST address book/contact APIs, and Next.js frontend UI now exist. Next implement Phase 6 CardDAV core:
 
-1. Create the Next.js frontend project.
-2. Add GOV.UK Design System styles.
-3. Add login/register screens.
-4. Add address book and contact management screens.
-5. Add import/export actions.
-6. Add CardDAV connection details page.
+1. Add DAV route handling under `/dav`.
+2. Implement `OPTIONS`.
+3. Implement `PROPFIND` discovery responses.
+4. Implement `REPORT addressbook-query`.
+5. Implement `REPORT addressbook-multiget`.
+6. Implement CardDAV `PUT` and `DELETE`.
+7. Smoke test with Thunderbird.
 
 ## Keep Scope Tight
 
@@ -45,9 +46,9 @@ Do not start by building advanced CardDAV sync, sharing, or admin features.
 
 Build in this order:
 
-1. Next.js UI.
-2. CardDAV methods needed by Thunderbird.
-3. Deployment.
+1. CardDAV methods needed by Thunderbird.
+2. Deployment.
+3. Polish and tests.
 
 ## Naming
 
@@ -90,6 +91,7 @@ I built CardDAV4J Server as a Spring Boot implementation in the same DAV protoco
 - Railway filesystem data must live on a volume.
 - Cross-domain cookie auth between Vercel and Railway needs careful settings.
 - GOV.UK Design System is not a full React component kit, so wrappers are needed.
+- Frontend demo auth currently stores Basic Auth credentials in browser `localStorage`.
 
 ## Useful Search Terms For Future Agent
 

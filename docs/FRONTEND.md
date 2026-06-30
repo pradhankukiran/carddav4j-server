@@ -153,6 +153,13 @@ Environment variable:
 NEXT_PUBLIC_API_BASE_URL=https://carddav4j-backend.up.railway.app
 ```
 
+Current implementation:
+
+- API wrapper: `frontend/src/lib/api.ts`
+- Session helpers: `frontend/src/lib/session.ts` and `frontend/src/lib/useSession.ts`
+- Demo auth: browser `localStorage` stores username/password and sends Basic Auth.
+- Production auth hardening is still required before this is more than a demo.
+
 ## Frontend Testing
 
 Minimum:
@@ -161,9 +168,14 @@ Minimum:
 - smoke test for main pages
 - Playwright test for login -> create address book -> create contact
 
+Current status:
+
+- `npm run lint` passes.
+- `npm run build` passes.
+- Playwright is not installed yet.
+
 Visual checks:
 
 - desktop layout
 - mobile layout
 - GOV.UK components not broken by custom CSS
-
