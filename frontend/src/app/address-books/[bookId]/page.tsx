@@ -99,21 +99,30 @@ export default function AddressBookContactsPage() {
       <Link className="govuk-back-link" href="/address-books">
         Back
       </Link>
-      <div className="app-toolbar">
-        <h1 className="govuk-heading-l govuk-!-margin-bottom-0">{book?.displayName ?? "Address book"}</h1>
-        <Link className="govuk-button" href={`/address-books/${encodeURIComponent(bookId)}/contacts/new`}>
-          Add contact
-        </Link>
-        <Link className="govuk-button govuk-button--secondary" href={`/address-books/${encodeURIComponent(bookId)}/import`}>
-          Import
-        </Link>
-        <Link className="govuk-button govuk-button--secondary" href={`/address-books/${encodeURIComponent(bookId)}/export`}>
-          Export
-        </Link>
+      <div className="app-page-heading">
+        <div className="app-page-heading__title">
+          <h1 className="govuk-heading-l govuk-!-margin-bottom-1">{book?.displayName ?? "Address book"}</h1>
+          {book?.description ? <p className="govuk-body govuk-!-margin-bottom-1">{book.description}</p> : null}
+          {book?.carddavUrl ? <p className="govuk-body app-meta app-break-word">CardDAV URL: {book.carddavUrl}</p> : null}
+        </div>
+        <div className="app-page-heading__actions">
+          <Link className="govuk-button" href={`/address-books/${encodeURIComponent(bookId)}/contacts/new`}>
+            Add contact
+          </Link>
+          <Link
+            className="govuk-button govuk-button--secondary"
+            href={`/address-books/${encodeURIComponent(bookId)}/import`}
+          >
+            Import
+          </Link>
+          <Link
+            className="govuk-button govuk-button--secondary"
+            href={`/address-books/${encodeURIComponent(bookId)}/export`}
+          >
+            Export
+          </Link>
+        </div>
       </div>
-
-      {book?.description ? <p className="govuk-body">{book.description}</p> : null}
-      {book?.carddavUrl ? <p className="govuk-body app-meta">CardDAV URL: {book.carddavUrl}</p> : null}
 
       <ErrorSummary message={error} />
 
@@ -130,33 +139,55 @@ export default function AddressBookContactsPage() {
         <EmptyState title="No contacts found" body="Add a contact or import a VCF file." />
       ) : null}
 
-      <div className="app-contact-list">
-        {contacts.map((contact) => (
-          <article className="app-contact-row" key={contact.id}>
-            <div className="app-contact-row__main">
-              <h2 className="govuk-heading-m govuk-!-margin-bottom-1">{contact.fullName}</h2>
-              {contact.organization ? <p className="govuk-body govuk-!-margin-bottom-1">{contact.organization}</p> : null}
-              {contact.emails[0] ? <p className="govuk-body govuk-!-margin-bottom-1">{contact.emails[0]}</p> : null}
-              {contact.phones[0] ? <p className="govuk-body govuk-!-margin-bottom-1">{contact.phones[0]}</p> : null}
-            </div>
-            <div className="app-contact-row__actions">
-              <Link
-                className="govuk-button govuk-button--secondary"
-                href={`/address-books/${encodeURIComponent(bookId)}/contacts/${encodeURIComponent(contact.id)}`}
-              >
-                Edit
-              </Link>
-              <button
-                className="govuk-button govuk-button--warning"
-                type="button"
-                onClick={() => deleteContact(contact.id)}
-              >
-                Delete
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
+      {contacts.length > 0 ? (
+        <table className="govuk-table">
+          <caption className="govuk-table__caption govuk-table__caption--m">Contacts</caption>
+          <thead className="govuk-table__head">
+            <tr className="govuk-table__row">
+              <th className="govuk-table__header" scope="col">
+                Name
+              </th>
+              <th className="govuk-table__header" scope="col">
+                Organisation
+              </th>
+              <th className="govuk-table__header" scope="col">
+                Contact details
+              </th>
+              <th className="govuk-table__header" scope="col">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody className="govuk-table__body">
+            {contacts.map((contact) => (
+              <tr className="govuk-table__row" key={contact.id}>
+                <th className="govuk-table__header" scope="row">
+                  {contact.fullName}
+                </th>
+                <td className="govuk-table__cell">{contact.organization || "Not set"}</td>
+                <td className="govuk-table__cell">
+                  {contact.emails[0] ? <div>{contact.emails[0]}</div> : null}
+                  {contact.phones[0] ? <div>{contact.phones[0]}</div> : null}
+                  {!contact.emails[0] && !contact.phones[0] ? "Not set" : null}
+                </td>
+                <td className="govuk-table__cell">
+                  <div className="app-table-actions">
+                    <Link
+                      className="govuk-link"
+                      href={`/address-books/${encodeURIComponent(bookId)}/contacts/${encodeURIComponent(contact.id)}`}
+                    >
+                      Edit<span className="govuk-visually-hidden"> {contact.fullName}</span>
+                    </Link>
+                    <button className="app-link-button" type="button" onClick={() => deleteContact(contact.id)}>
+                      Delete<span className="govuk-visually-hidden"> {contact.fullName}</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
     </>
   );
 }

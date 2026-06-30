@@ -76,17 +76,23 @@ export default function AddressBooksPage() {
 
   return (
     <>
-      <div className="app-toolbar">
-        <h1 className="govuk-heading-l govuk-!-margin-bottom-0">Address books</h1>
-        <Link className="govuk-button" href="/address-books/new">
-          New address book
-        </Link>
-        <button className="govuk-button govuk-button--secondary" type="button" onClick={signOut}>
-          Sign out
-        </button>
+      <div className="app-page-heading">
+        <div className="app-page-heading__title">
+          <h1 className="govuk-heading-l govuk-!-margin-bottom-1">Address books</h1>
+          <p className="govuk-body app-meta govuk-!-margin-bottom-0">
+            Signed in as {session.displayName || session.username}
+          </p>
+        </div>
+        <div className="app-page-heading__actions">
+          <Link className="govuk-button" href="/address-books/new">
+            New address book
+          </Link>
+          <button className="govuk-button govuk-button--secondary" type="button" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
       </div>
 
-      <p className="govuk-body app-meta">Signed in as {session.displayName || session.username}</p>
       <ErrorSummary message={error} />
 
       {loading ? <LoadingMessage label="Loading address books" /> : null}
@@ -95,34 +101,45 @@ export default function AddressBooksPage() {
         <EmptyState title="No address books yet" body="Create an address book before adding contacts." />
       ) : null}
 
-      <div className="app-card-grid">
+      <div className="govuk-!-margin-top-6">
         {addressBooks.map((book) => (
-          <section className="app-card" key={book.id}>
-            <h2 className="govuk-heading-m">
-              <Link href={`/address-books/${encodeURIComponent(book.id)}`}>{book.displayName}</Link>
-            </h2>
-            {book.description ? <p className="govuk-body">{book.description}</p> : null}
-            <dl className="govuk-summary-list">
-              <div className="govuk-summary-list__row">
-                <dt className="govuk-summary-list__key">Contacts</dt>
-                <dd className="govuk-summary-list__value">{book.contactCount}</dd>
-              </div>
-              <div className="govuk-summary-list__row">
-                <dt className="govuk-summary-list__key">Updated</dt>
-                <dd className="govuk-summary-list__value">{new Date(book.updatedAt).toLocaleString()}</dd>
-              </div>
-              <div className="govuk-summary-list__row">
-                <dt className="govuk-summary-list__key">CardDAV URL</dt>
-                <dd className="govuk-summary-list__value app-meta">{book.carddavUrl}</dd>
-              </div>
-            </dl>
-            <div className="govuk-button-group">
-              <Link className="govuk-button govuk-button--secondary" href={`/address-books/${book.id}`}>
-                Open
-              </Link>
-              <button className="govuk-button govuk-button--warning" type="button" onClick={() => deleteBook(book.id)}>
-                Delete
-              </button>
+          <section className="govuk-summary-card" key={book.id}>
+            <div className="govuk-summary-card__title-wrapper">
+              <h2 className="govuk-summary-card__title">{book.displayName}</h2>
+              <ul className="govuk-summary-card__actions">
+                <li className="govuk-summary-card__action">
+                  <Link className="govuk-link" href={`/address-books/${book.id}`}>
+                    Open<span className="govuk-visually-hidden"> {book.displayName}</span>
+                  </Link>
+                </li>
+                <li className="govuk-summary-card__action">
+                  <button className="app-link-button" type="button" onClick={() => deleteBook(book.id)}>
+                    Delete<span className="govuk-visually-hidden"> {book.displayName}</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+            <div className="govuk-summary-card__content">
+              <dl className="govuk-summary-list">
+                {book.description ? (
+                  <div className="govuk-summary-list__row">
+                    <dt className="govuk-summary-list__key">Description</dt>
+                    <dd className="govuk-summary-list__value">{book.description}</dd>
+                  </div>
+                ) : null}
+                <div className="govuk-summary-list__row">
+                  <dt className="govuk-summary-list__key">Contacts</dt>
+                  <dd className="govuk-summary-list__value">{book.contactCount}</dd>
+                </div>
+                <div className="govuk-summary-list__row">
+                  <dt className="govuk-summary-list__key">Updated</dt>
+                  <dd className="govuk-summary-list__value">{new Date(book.updatedAt).toLocaleString()}</dd>
+                </div>
+                <div className="govuk-summary-list__row">
+                  <dt className="govuk-summary-list__key">CardDAV URL</dt>
+                  <dd className="govuk-summary-list__value app-break-word">{book.carddavUrl}</dd>
+                </div>
+              </dl>
             </div>
           </section>
         ))}

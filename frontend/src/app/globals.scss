@@ -11,8 +11,46 @@ body {
   background: #ffffff;
 }
 
+.govuk-header {
+  border-bottom-color: #1d70b8;
+  background: #0b0c0c;
+}
+
+.govuk-header__container {
+  border-bottom-color: #1d70b8;
+}
+
 .app-main {
   min-height: calc(100vh - 180px);
+}
+
+.app-header-wordmark {
+  display: inline-block;
+  margin-right: 10px;
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.app-page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.app-page-heading__title {
+  max-width: 760px;
+}
+
+.app-page-heading__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .app-header-actions {
@@ -37,6 +75,42 @@ body {
 
 .app-meta {
   color: #505a5f;
+}
+
+.app-break-word {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.app-link-button {
+  padding: 0;
+  border: 0;
+  color: #1d70b8;
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.app-link-button:hover {
+  color: #003078;
+}
+
+.app-link-button:focus {
+  outline: 3px solid transparent;
+  color: #0b0c0c;
+  background-color: #ffdd00;
+  box-shadow:
+    0 -2px #ffdd00,
+    0 4px #0b0c0c;
+  text-decoration: none;
+}
+
+.app-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
 }
 
 .app-card-grid {
