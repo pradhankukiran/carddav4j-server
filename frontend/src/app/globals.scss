@@ -1,0 +1,98 @@
+@use "govuk-frontend/dist/govuk/index" with (
+  $govuk-assets-path: "/assets/"
+);
+
+html {
+  background: #f3f2f1;
+}
+
+body {
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+.app-main {
+  min-height: calc(100vh - 180px);
+}
+
+.app-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.app-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.app-toolbar .govuk-button {
+  margin-bottom: 0;
+}
+
+.app-meta {
+  color: #505a5f;
+}
+
+.app-card-grid {
+  display: grid;
+  gap: 15px;
+}
+
+@media (min-width: 40.0625em) {
+  .app-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.app-card {
+  border: 1px solid #b1b4b6;
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.app-contact-list {
+  border-top: 1px solid #b1b4b6;
+}
+
+.app-contact-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  justify-content: space-between;
+  padding: 15px 0;
+  border-bottom: 1px solid #b1b4b6;
+}
+
+.app-contact-row__main {
+  min-width: min(100%, 280px);
+}
+
+.app-contact-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.app-color-chip {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 1px solid #505a5f;
+  vertical-align: middle;
+}
+
+.app-code-block {
+  overflow-x: auto;
+  padding: 15px;
+  border: 1px solid #b1b4b6;
+  background: #f3f2f1;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
