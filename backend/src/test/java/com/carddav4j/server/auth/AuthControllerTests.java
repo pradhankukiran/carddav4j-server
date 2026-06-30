@@ -3,6 +3,7 @@ package com.carddav4j.server.auth;
 import static org.hamcrest.Matchers.equalTo;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -94,6 +95,27 @@ class AuthControllerTests {
                                 """))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code", equalTo("BAD_CREDENTIALS")));
+    }
+
+    @Test
+    void supportsHttpBasicForProtectedApiRoutes() throws Exception {
+        String username = uniqueUsername();
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "%s",
+                                  "displayName": "Basic Auth User",
+                                  "password": "password123"
+                                }
+                                """.formatted(username)))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/me").with(httpBasic(username, "password123")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.username", equalTo(username)))
+                .andExpect(jsonPath("$.displayName", equalTo("Basic Auth User")));
     }
 
     private String uniqueUsername() {
