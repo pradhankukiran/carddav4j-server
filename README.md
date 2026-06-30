@@ -112,6 +112,7 @@ Storage:
 - [Phase 0 Foundation](docs/PHASE_0_FOUNDATION.md)
 - [Phase 1 Backend Skeleton](docs/PHASE_1_BACKEND_SKELETON.md)
 - [Phase 2 Auth And Users](docs/PHASE_2_AUTH_AND_USERS.md)
+- [Phase 3 Filesystem Storage](docs/PHASE_3_FILESYSTEM_STORAGE.md)
 - [Backend Module](docs/BACKEND.md)
 - [Frontend Module](docs/FRONTEND.md)
 - [CardDAV Protocol Scope](docs/CARDDAV_PROTOCOL.md)

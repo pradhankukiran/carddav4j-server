@@ -56,6 +56,8 @@ Done when:
 
 ## Phase 3: Filesystem Storage
 
+Status: complete.
+
 Deliver:
 
 - Storage root creation.

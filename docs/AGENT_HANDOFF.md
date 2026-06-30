@@ -30,13 +30,13 @@ carddav4j-server/
   docs/
 ```
 
-The backend skeleton and Phase 2 auth now exist. Next implement Phase 3 filesystem storage:
+The backend skeleton, Phase 2 auth, and Phase 3 filesystem storage now exist. Next implement Phase 4 REST address book and contact APIs:
 
-1. Add safe path policy.
-2. Add address book metadata model.
-3. Add contact `.vcf` storage layout.
-4. Add ETag service.
-5. Add filesystem integration tests.
+1. Add address book CRUD endpoints under `/api/address-books`.
+2. Add contact CRUD endpoints under `/api/address-books/{bookId}/contacts`.
+3. Add JSON contact request/response models.
+4. Add `ez-vcard` mapping for contact JSON to `.vcf`.
+5. Add import/export `.vcf`.
 
 ## Keep Scope Tight
 
@@ -45,10 +45,9 @@ Do not start by building advanced CardDAV sync, sharing, or admin features.
 Build in this order:
 
 1. REST contact management.
-2. Filesystem vCard storage.
-3. Next.js UI.
-4. CardDAV methods needed by Thunderbird.
-5. Deployment.
+2. Next.js UI.
+3. CardDAV methods needed by Thunderbird.
+4. Deployment.
 
 ## Naming
 
