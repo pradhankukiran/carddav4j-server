@@ -78,16 +78,23 @@ public class CardDavController {
                     .headers(davHeaders())
                     .body("");
         }
+        CardDavPropfindRequest propfindRequest = CardDavPropfindRequest.parse(request);
 
         String body;
         if (path.isPrincipal()) {
-            body = xmlResponseBuilder.principal(path.username());
+            body = xmlResponseBuilder.principal(path.username(), propfindRequest);
         } else if (path.isAddressBooksHome()) {
             List<AddressBookResponse> addressBooks = addressBookService.list(path.username());
-            body = xmlResponseBuilder.addressBooks(path.username(), addressBooks, "1".equals(depth(request)));
+            body = xmlResponseBuilder.addressBooks(
+                    path.username(),
+                    addressBooks,
+                    "1".equals(depth(request)),
+                    propfindRequest
+            );
         } else if (path.isAddressBookCollection()) {
             AddressBookResponse addressBook = addressBookService.get(path.username(), path.addressBookSlug());
-            body = xmlResponseBuilder.addressBook(path.username(), addressBook);
+            List<ContactResource> contacts = contactRepository.findAll(path.username(), path.addressBookSlug());
+            body = xmlResponseBuilder.addressBook(path.username(), addressBook, contacts, propfindRequest);
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .headers(davHeaders())

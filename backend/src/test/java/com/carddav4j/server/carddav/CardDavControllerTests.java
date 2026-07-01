@@ -60,9 +60,10 @@ class CardDavControllerTests {
                         .header("Depth", "0")
                         .contentType(MediaType.APPLICATION_XML)
                         .content("""
-                                <D:propfind xmlns:D="DAV:">
+                                <D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav">
                                   <D:prop>
                                     <D:current-user-principal/>
+                                    <C:addressbook-home-set/>
                                   </D:prop>
                                 </D:propfind>
                                 """))
@@ -89,6 +90,7 @@ class CardDavControllerTests {
                                   <D:prop>
                                     <D:displayname/>
                                     <D:resourcetype/>
+                                    <C:supported-address-data xmlns:C="urn:ietf:params:xml:ns:carddav"/>
                                   </D:prop>
                                 </D:propfind>
                                 """))
@@ -98,6 +100,42 @@ class CardDavControllerTests {
                 .andExpect(content().string(containsString("<D:displayname>Personal</D:displayname>")))
                 .andExpect(content().string(containsString("<C:addressbook")))
                 .andExpect(content().string(containsString("<C:supported-address-data>")));
+    }
+
+    @Test
+    void propfindReturnsRequestedMetadataAndMissingPropertiesSeparately() throws Exception {
+        String username = createUser();
+        String slug = createAddressBook(username);
+        createContact(username, slug, "Jane Smith");
+
+        mockMvc.perform(request(HttpMethod.valueOf("PROPFIND"), "/dav/" + username + "/addressbooks/" + slug + "/")
+                        .with(httpBasic(username, "password123"))
+                        .header("Depth", "0")
+                        .contentType(MediaType.APPLICATION_XML)
+                        .content("""
+                                <D:propfind xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav" xmlns:CS="http://calendarserver.org/ns/">
+                                  <D:prop>
+                                    <D:displayname/>
+                                    <D:sync-token/>
+                                    <D:supported-report-set/>
+                                    <D:owner/>
+                                    <C:max-resource-size/>
+                                    <CS:getctag/>
+                                  </D:prop>
+                                </D:propfind>
+                                """))
+                .andExpect(status().isMultiStatus())
+                .andExpect(content().string(containsString("<D:displayname>Personal</D:displayname>")))
+                .andExpect(content().string(containsString("<D:sync-token>carddav4j:")))
+                .andExpect(content().string(containsString("<D:supported-report-set>")))
+                .andExpect(content().string(containsString("<C:addressbook-query")))
+                .andExpect(content().string(containsString("<C:addressbook-multiget")))
+                .andExpect(content().string(containsString("<D:sync-collection")))
+                .andExpect(content().string(containsString("<C:max-resource-size>10485760</C:max-resource-size>")))
+                .andExpect(content().string(containsString("<CS:getctag>carddav4j:")))
+                .andExpect(content().string(containsString("<D:owner/>")))
+                .andExpect(content().string(containsString("HTTP/1.1 404 Not Found")))
+                .andExpect(content().string(not(containsString("<C:supported-address-data>"))));
     }
 
     @Test
