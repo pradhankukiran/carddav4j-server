@@ -14,12 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="govuk-template">
-      <body className="govuk-template__body">
-        <script
-          dangerouslySetInnerHTML={{
-            __html: "document.body.className += ' js-enabled';",
-          }}
-        />
+      <body className="govuk-template__body js-enabled">
         <a href="#main-content" className="govuk-skip-link" data-module="govuk-skip-link">
           Skip to main content
         </a>
