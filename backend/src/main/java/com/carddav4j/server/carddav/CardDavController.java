@@ -134,6 +134,21 @@ public class CardDavController {
             items = reportRequest.hrefs().stream()
                     .map(href -> contactForHref(path, href))
                     .toList();
+        } else if (reportRequest.isSyncCollection()) {
+            AddressBookResponse addressBook = addressBookService.get(path.username(), path.addressBookSlug());
+            List<ContactResource> contacts = contactRepository.findAll(path.username(), path.addressBookSlug());
+            String currentSyncToken = xmlResponseBuilder.collectionSyncToken(addressBook, contacts);
+            items = currentSyncToken.equals(reportRequest.syncToken())
+                    ? List.of()
+                    : contacts.stream()
+                            .map(contact -> CardDavContactReportItem.found(
+                                    CardDavXmlResponseBuilder.contactHref(path.username(), path.addressBookSlug(), contact.id()),
+                                    contact))
+                            .toList();
+            return ResponseEntity.status(HttpStatus.MULTI_STATUS)
+                    .headers(davHeaders())
+                    .contentType(MediaType.parseMediaType("application/xml;charset=UTF-8"))
+                    .body(xmlResponseBuilder.syncCollection(items, currentSyncToken));
         } else {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .headers(davHeaders())

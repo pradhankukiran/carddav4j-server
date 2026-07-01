@@ -10,7 +10,8 @@ import org.w3c.dom.NodeList;
 
 record CardDavReportRequest(
         String name,
-        List<String> hrefs
+        List<String> hrefs,
+        String syncToken
 ) {
     static CardDavReportRequest parse(HttpServletRequest request) {
         try {
@@ -30,7 +31,12 @@ record CardDavReportRequest(
                 }
             }
 
-            return new CardDavReportRequest(rootName, List.copyOf(hrefs));
+            NodeList syncTokenNodes = document.getElementsByTagNameNS(CardDavXmlResponseBuilder.DAV_NAMESPACE, "sync-token");
+            String syncToken = syncTokenNodes.getLength() == 0
+                    ? null
+                    : syncTokenNodes.item(0).getTextContent();
+
+            return new CardDavReportRequest(rootName, List.copyOf(hrefs), normalize(syncToken));
         } catch (Exception exception) {
             throw new IllegalArgumentException("Invalid CardDAV REPORT request", exception);
         }
@@ -42,5 +48,13 @@ record CardDavReportRequest(
 
     boolean isAddressBookMultiget() {
         return "addressbook-multiget".equals(name);
+    }
+
+    boolean isSyncCollection() {
+        return "sync-collection".equals(name);
+    }
+
+    private static String normalize(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 }

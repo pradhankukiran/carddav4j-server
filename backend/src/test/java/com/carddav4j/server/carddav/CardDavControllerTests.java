@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -218,6 +219,50 @@ class CardDavControllerTests {
                                 </C:addressbook-query>
                                 """))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void reportSyncCollectionReturnsContactsThenCurrentTokenOnly() throws Exception {
+        String username = createUser();
+        String slug = createAddressBook(username);
+        String contactId = createContact(username, slug, "Jane Smith");
+
+        MvcResult initialResult = mockMvc.perform(request(HttpMethod.valueOf("REPORT"), "/dav/" + username + "/addressbooks/" + slug + "/")
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.APPLICATION_XML)
+                        .content("""
+                                <D:sync-collection xmlns:D="DAV:">
+                                  <D:sync-token/>
+                                  <D:sync-level>1</D:sync-level>
+                                  <D:prop>
+                                    <D:getetag/>
+                                  </D:prop>
+                                </D:sync-collection>
+                                """))
+                .andExpect(status().isMultiStatus())
+                .andExpect(content().string(containsString("<D:sync-token>carddav4j:")))
+                .andExpect(content().string(containsString("<D:href>/dav/" + username + "/addressbooks/" + slug + "/" + contactId + ".vcf</D:href>")))
+                .andExpect(content().string(containsString("FN:Jane Smith")))
+                .andReturn();
+
+        String syncToken = extractSyncToken(initialResult);
+
+        mockMvc.perform(request(HttpMethod.valueOf("REPORT"), "/dav/" + username + "/addressbooks/" + slug + "/")
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.APPLICATION_XML)
+                        .content("""
+                                <D:sync-collection xmlns:D="DAV:">
+                                  <D:sync-token>%s</D:sync-token>
+                                  <D:sync-level>1</D:sync-level>
+                                  <D:prop>
+                                    <D:getetag/>
+                                  </D:prop>
+                                </D:sync-collection>
+                                """.formatted(syncToken)))
+                .andExpect(status().isMultiStatus())
+                .andExpect(content().string(containsString("<D:sync-token>" + syncToken + "</D:sync-token>")))
+                .andExpect(content().string(not(containsString("FN:Jane Smith"))))
+                .andExpect(content().string(not(containsString(contactId + ".vcf"))));
     }
 
     @Test
@@ -451,5 +496,14 @@ class CardDavControllerTests {
 
     private String contactHref(String username, String slug, String contactId) {
         return "/dav/" + username + "/addressbooks/" + slug + "/" + contactId + ".vcf";
+    }
+
+    private String extractSyncToken(MvcResult result) throws Exception {
+        String body = result.getResponse().getContentAsString();
+        var matcher = Pattern.compile("<D:sync-token>([^<]+)</D:sync-token>").matcher(body);
+        if (!matcher.find()) {
+            throw new AssertionError("Response did not contain a sync token: " + body);
+        }
+        return matcher.group(1);
     }
 }

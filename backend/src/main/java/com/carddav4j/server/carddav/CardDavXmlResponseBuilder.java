@@ -113,6 +113,20 @@ class CardDavXmlResponseBuilder {
         return write(document);
     }
 
+    String syncCollection(List<CardDavContactReportItem> items, String syncToken) {
+        Document document = document();
+        Element root = multistatus(document);
+        for (CardDavContactReportItem item : items) {
+            if (item.found()) {
+                contact(document, root, item.href(), item.contact());
+            } else {
+                missingResource(document, root, item.href());
+            }
+        }
+        text(document, root, SYNC_TOKEN, syncToken);
+        return write(document);
+    }
+
     private void addressBook(
             Document document,
             Element root,
@@ -288,7 +302,7 @@ class CardDavXmlResponseBuilder {
         return token(parts);
     }
 
-    private String collectionSyncToken(AddressBookResponse addressBook, List<ContactResource> contacts) {
+    String collectionSyncToken(AddressBookResponse addressBook, List<ContactResource> contacts) {
         List<String> parts = new ArrayList<>();
         parts.add(addressBook.slug());
         parts.add(addressBook.updatedAt().toString());
