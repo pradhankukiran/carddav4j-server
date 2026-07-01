@@ -1,6 +1,7 @@
 package com.carddav4j.server.carddav;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -17,6 +18,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 @SpringBootTest(properties = {
         "app.storage-path=target/test-data/carddav-controller",
@@ -109,6 +111,77 @@ class CardDavControllerTests {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void reportAddressBookQueryReturnsContactVcards() throws Exception {
+        String username = createUser();
+        String slug = createAddressBook(username);
+        String contactId = createContact(username, slug, "Jane Smith");
+
+        mockMvc.perform(request(HttpMethod.valueOf("REPORT"), "/dav/" + username + "/addressbooks/" + slug + "/")
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.APPLICATION_XML)
+                        .content("""
+                                <C:addressbook-query xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav">
+                                  <D:prop>
+                                    <D:getetag/>
+                                    <C:address-data/>
+                                  </D:prop>
+                                </C:addressbook-query>
+                                """))
+                .andExpect(status().isMultiStatus())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML))
+                .andExpect(content().string(containsString("<D:href>/dav/" + username + "/addressbooks/" + slug + "/" + contactId + ".vcf</D:href>")))
+                .andExpect(content().string(containsString("<D:getetag>")))
+                .andExpect(content().string(containsString("<D:getcontenttype>text/vcard</D:getcontenttype>")))
+                .andExpect(content().string(containsString("<C:address-data>")))
+                .andExpect(content().string(containsString("FN:Jane Smith")));
+    }
+
+    @Test
+    void reportAddressBookMultigetReturnsRequestedContactVcards() throws Exception {
+        String username = createUser();
+        String slug = createAddressBook(username);
+        String janeId = createContact(username, slug, "Jane Smith");
+        createContact(username, slug, "Bob Jones");
+        String missingId = UUID.randomUUID().toString();
+
+        mockMvc.perform(request(HttpMethod.valueOf("REPORT"), "/dav/" + username + "/addressbooks/" + slug + "/")
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.APPLICATION_XML)
+                        .content("""
+                                <C:addressbook-multiget xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav">
+                                  <D:prop>
+                                    <D:getetag/>
+                                    <C:address-data/>
+                                  </D:prop>
+                                  <D:href>/dav/%s/addressbooks/%s/%s.vcf</D:href>
+                                  <D:href>/dav/%s/addressbooks/%s/%s.vcf</D:href>
+                                </C:addressbook-multiget>
+                                """.formatted(username, slug, janeId, username, slug, missingId)))
+                .andExpect(status().isMultiStatus())
+                .andExpect(content().string(containsString("FN:Jane Smith")))
+                .andExpect(content().string(not(containsString("FN:Bob Jones"))))
+                .andExpect(content().string(containsString("<D:href>/dav/" + username + "/addressbooks/" + slug + "/" + missingId + ".vcf</D:href>")))
+                .andExpect(content().string(containsString("HTTP/1.1 404 Not Found")));
+    }
+
+    @Test
+    void reportRejectsAnotherUsersDavPath() throws Exception {
+        String username = createUser();
+        String otherUsername = createUser();
+        String otherSlug = createAddressBook(otherUsername);
+
+        mockMvc.perform(request(HttpMethod.valueOf("REPORT"), "/dav/" + otherUsername + "/addressbooks/" + otherSlug + "/")
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.APPLICATION_XML)
+                        .content("""
+                                <C:addressbook-query xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav">
+                                  <D:prop><C:address-data/></D:prop>
+                                </C:addressbook-query>
+                                """))
+                .andExpect(status().isForbidden());
+    }
+
     private String createUser() throws Exception {
         String username = "user-" + UUID.randomUUID().toString().substring(0, 8);
         mockMvc.perform(post("/api/auth/register")
@@ -137,5 +210,25 @@ class CardDavControllerTests {
                                 """.formatted(slug)))
                 .andExpect(status().isOk());
         return slug;
+    }
+
+    private String createContact(String username, String slug, String fullName) throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/address-books/" + slug + "/contacts")
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "fullName": "%s",
+                                  "givenName": "%s",
+                                  "familyName": "Smith",
+                                  "emails": ["contact@example.com"],
+                                  "phones": [],
+                                  "organization": "Example Ltd",
+                                  "notes": "CardDAV test"
+                                }
+                                """.formatted(fullName, fullName.split(" ")[0])))
+                .andExpect(status().isOk())
+                .andReturn();
+        return com.jayway.jsonpath.JsonPath.read(result.getResponse().getContentAsString(), "$.id");
     }
 }

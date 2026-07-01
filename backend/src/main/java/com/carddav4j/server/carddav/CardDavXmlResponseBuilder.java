@@ -1,7 +1,9 @@
 package com.carddav4j.server.carddav;
 
 import com.carddav4j.server.addressbook.AddressBookResponse;
+import com.carddav4j.server.contacts.ContactResource;
 import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.OutputKeys;
@@ -55,6 +57,19 @@ class CardDavXmlResponseBuilder {
         return write(document);
     }
 
+    String contacts(List<CardDavContactReportItem> items) {
+        Document document = document();
+        Element root = multistatus(document);
+        for (CardDavContactReportItem item : items) {
+            if (item.found()) {
+                contact(document, root, item.href(), item.contact());
+            } else {
+                missingResource(document, root, item.href());
+            }
+        }
+        return write(document);
+    }
+
     private void addressBook(Document document, Element root, String username, AddressBookResponse addressBook) {
         Element prop = response(document, root, addressBookHref(username, addressBook.slug()));
         text(document, prop, DAV_NAMESPACE, "D:displayname", addressBook.displayName());
@@ -95,6 +110,21 @@ class CardDavXmlResponseBuilder {
         root.appendChild(response);
 
         return prop;
+    }
+
+    private void contact(Document document, Element root, String href, ContactResource contact) {
+        Element prop = response(document, root, href);
+        text(document, prop, DAV_NAMESPACE, "D:getetag", contact.etag());
+        text(document, prop, DAV_NAMESPACE, "D:getcontenttype", "text/vcard");
+        text(document, prop, DAV_NAMESPACE, "D:getcontentlength", String.valueOf(contact.vcard().getBytes(StandardCharsets.UTF_8).length));
+        text(document, prop, CARDDAV_NAMESPACE, "C:address-data", contact.vcard());
+    }
+
+    private void missingResource(Document document, Element root, String href) {
+        Element response = element(document, DAV_NAMESPACE, "D:response");
+        text(document, response, DAV_NAMESPACE, "D:href", href);
+        text(document, response, DAV_NAMESPACE, "D:status", "HTTP/1.1 404 Not Found");
+        root.appendChild(response);
     }
 
     private void collectionResourceType(Document document, Element prop) {
@@ -152,5 +182,9 @@ class CardDavXmlResponseBuilder {
 
     static String addressBookHref(String username, String slug) {
         return addressBooksHref(username) + slug + "/";
+    }
+
+    static String contactHref(String username, String slug, String contactId) {
+        return addressBookHref(username, slug) + contactId + ".vcf";
     }
 }

@@ -2,6 +2,8 @@ package com.carddav4j.server.carddav;
 
 import com.carddav4j.server.addressbook.AddressBookResponse;
 import com.carddav4j.server.addressbook.AddressBookService;
+import com.carddav4j.server.contacts.ContactRepository;
+import com.carddav4j.server.contacts.ContactResource;
 import jakarta.servlet.http.HttpServletRequest;
 import java.security.Principal;
 import java.util.List;
@@ -20,10 +22,16 @@ public class CardDavController {
     private static final String ALLOWED_METHODS = "OPTIONS, PROPFIND, REPORT, PUT, DELETE, MKCOL";
 
     private final AddressBookService addressBookService;
+    private final ContactRepository contactRepository;
     private final CardDavXmlResponseBuilder xmlResponseBuilder;
 
-    public CardDavController(AddressBookService addressBookService, CardDavXmlResponseBuilder xmlResponseBuilder) {
+    public CardDavController(
+            AddressBookService addressBookService,
+            ContactRepository contactRepository,
+            CardDavXmlResponseBuilder xmlResponseBuilder
+    ) {
         this.addressBookService = addressBookService;
+        this.contactRepository = contactRepository;
         this.xmlResponseBuilder = xmlResponseBuilder;
     }
 
@@ -38,6 +46,9 @@ public class CardDavController {
     public ResponseEntity<String> handle(HttpServletRequest request, Principal principal) {
         if ("PROPFIND".equals(request.getMethod())) {
             return propfind(request, principal);
+        }
+        if ("REPORT".equals(request.getMethod())) {
+            return report(request, principal);
         }
 
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
@@ -72,6 +83,58 @@ public class CardDavController {
                 .headers(davHeaders())
                 .contentType(MediaType.parseMediaType("application/xml;charset=UTF-8"))
                 .body(body);
+    }
+
+    private ResponseEntity<String> report(HttpServletRequest request, Principal principal) {
+        CardDavPath path = CardDavPath.parse(request.getRequestURI());
+        if (!principal.getName().equals(path.username())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .headers(davHeaders())
+                    .body("");
+        }
+        if (!path.isAddressBookCollection()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .headers(davHeaders())
+                    .body("");
+        }
+
+        addressBookService.getMetadata(path.username(), path.addressBookSlug());
+        CardDavReportRequest reportRequest = CardDavReportRequest.parse(request);
+        List<CardDavContactReportItem> items;
+
+        if (reportRequest.isAddressBookQuery()) {
+            items = contactRepository.findAll(path.username(), path.addressBookSlug()).stream()
+                    .map(contact -> CardDavContactReportItem.found(
+                            CardDavXmlResponseBuilder.contactHref(path.username(), path.addressBookSlug(), contact.id()),
+                            contact))
+                    .toList();
+        } else if (reportRequest.isAddressBookMultiget()) {
+            items = reportRequest.hrefs().stream()
+                    .map(href -> contactForHref(path, href))
+                    .toList();
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .headers(davHeaders())
+                    .body("");
+        }
+
+        return ResponseEntity.status(HttpStatus.MULTI_STATUS)
+                .headers(davHeaders())
+                .contentType(MediaType.parseMediaType("application/xml;charset=UTF-8"))
+                .body(xmlResponseBuilder.contacts(items));
+    }
+
+    private CardDavContactReportItem contactForHref(CardDavPath requestPath, String href) {
+        CardDavPath hrefPath = CardDavPath.parse(href);
+        if (!requestPath.username().equals(hrefPath.username())
+                || !requestPath.addressBookSlug().equals(hrefPath.addressBookSlug())
+                || !hrefPath.isContactResource()) {
+            return CardDavContactReportItem.missing(href);
+        }
+
+        return contactRepository.findById(hrefPath.username(), hrefPath.addressBookSlug(), hrefPath.contactId())
+                .map(contact -> CardDavContactReportItem.found(href, contact))
+                .orElseGet(() -> CardDavContactReportItem.missing(href));
     }
 
     private HttpHeaders davHeaders() {
