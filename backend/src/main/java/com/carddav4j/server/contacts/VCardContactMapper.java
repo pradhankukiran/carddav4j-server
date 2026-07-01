@@ -31,6 +31,14 @@ public class VCardContactMapper {
         return Ezvcard.parse(vcardText).all();
     }
 
+    public String ensureSingleUidAndWrite(String vcardText, String contactId) {
+        List<VCard> vcards = parseAll(vcardText);
+        if (vcards.size() != 1) {
+            throw new IllegalArgumentException("CardDAV PUT must contain exactly one vCard");
+        }
+        return ensureUidAndWrite(vcards.getFirst(), contactId);
+    }
+
     public ContactResponse toResponse(ContactResource resource) {
         return toResponse(resource.id(), resource.vcard(), resource.etag());
     }

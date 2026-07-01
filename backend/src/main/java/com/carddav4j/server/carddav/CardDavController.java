@@ -3,8 +3,10 @@ package com.carddav4j.server.carddav;
 import com.carddav4j.server.addressbook.AddressBookResponse;
 import com.carddav4j.server.addressbook.AddressBookService;
 import com.carddav4j.server.contacts.ContactRepository;
-import com.carddav4j.server.contacts.ContactResource;
+import com.carddav4j.server.contacts.VCardContactMapper;
 import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.util.List;
 import org.springframework.http.HttpHeaders;
@@ -23,15 +25,18 @@ public class CardDavController {
 
     private final AddressBookService addressBookService;
     private final ContactRepository contactRepository;
+    private final VCardContactMapper contactMapper;
     private final CardDavXmlResponseBuilder xmlResponseBuilder;
 
     public CardDavController(
             AddressBookService addressBookService,
             ContactRepository contactRepository,
+            VCardContactMapper contactMapper,
             CardDavXmlResponseBuilder xmlResponseBuilder
     ) {
         this.addressBookService = addressBookService;
         this.contactRepository = contactRepository;
+        this.contactMapper = contactMapper;
         this.xmlResponseBuilder = xmlResponseBuilder;
     }
 
@@ -49,6 +54,12 @@ public class CardDavController {
         }
         if ("REPORT".equals(request.getMethod())) {
             return report(request, principal);
+        }
+        if ("PUT".equals(request.getMethod())) {
+            return put(request, principal);
+        }
+        if ("DELETE".equals(request.getMethod())) {
+            return delete(request, principal);
         }
 
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
@@ -124,6 +135,43 @@ public class CardDavController {
                 .body(xmlResponseBuilder.contacts(items));
     }
 
+    private ResponseEntity<String> put(HttpServletRequest request, Principal principal) {
+        CardDavPath path = CardDavPath.parse(request.getRequestURI());
+        ResponseEntity<String> rejected = rejectNonOwnedContactPath(path, principal);
+        if (rejected != null) {
+            return rejected;
+        }
+
+        addressBookService.getMetadata(path.username(), path.addressBookSlug());
+        boolean existed = contactRepository.findById(path.username(), path.addressBookSlug(), path.contactId()).isPresent();
+        String vcard = contactMapper.ensureSingleUidAndWrite(readBody(request), path.contactId());
+        contactRepository.save(path.username(), path.addressBookSlug(), path.contactId(), vcard);
+
+        return ResponseEntity.status(existed ? HttpStatus.NO_CONTENT : HttpStatus.CREATED)
+                .headers(davHeaders())
+                .build();
+    }
+
+    private ResponseEntity<String> delete(HttpServletRequest request, Principal principal) {
+        CardDavPath path = CardDavPath.parse(request.getRequestURI());
+        ResponseEntity<String> rejected = rejectNonOwnedContactPath(path, principal);
+        if (rejected != null) {
+            return rejected;
+        }
+
+        addressBookService.getMetadata(path.username(), path.addressBookSlug());
+        if (contactRepository.findById(path.username(), path.addressBookSlug(), path.contactId()).isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .headers(davHeaders())
+                    .body("");
+        }
+
+        contactRepository.delete(path.username(), path.addressBookSlug(), path.contactId());
+        return ResponseEntity.noContent()
+                .headers(davHeaders())
+                .build();
+    }
+
     private CardDavContactReportItem contactForHref(CardDavPath requestPath, String href) {
         CardDavPath hrefPath = CardDavPath.parse(href);
         if (!requestPath.username().equals(hrefPath.username())
@@ -135,6 +183,28 @@ public class CardDavController {
         return contactRepository.findById(hrefPath.username(), hrefPath.addressBookSlug(), hrefPath.contactId())
                 .map(contact -> CardDavContactReportItem.found(href, contact))
                 .orElseGet(() -> CardDavContactReportItem.missing(href));
+    }
+
+    private ResponseEntity<String> rejectNonOwnedContactPath(CardDavPath path, Principal principal) {
+        if (!principal.getName().equals(path.username())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .headers(davHeaders())
+                    .body("");
+        }
+        if (!path.isContactResource()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .headers(davHeaders())
+                    .body("");
+        }
+        return null;
+    }
+
+    private String readBody(HttpServletRequest request) {
+        try {
+            return new String(request.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException exception) {
+            throw new IllegalArgumentException("Failed to read request body", exception);
+        }
     }
 
     private HttpHeaders davHeaders() {

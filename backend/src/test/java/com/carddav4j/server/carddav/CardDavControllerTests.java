@@ -182,6 +182,62 @@ class CardDavControllerTests {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
+    void putCreatesAndReplacesContactResource() throws Exception {
+        String username = createUser();
+        String slug = createAddressBook(username);
+        String contactId = UUID.randomUUID().toString();
+
+        mockMvc.perform(request(HttpMethod.PUT, "/dav/" + username + "/addressbooks/" + slug + "/" + contactId + ".vcf")
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.parseMediaType("text/vcard"))
+                        .content(vcard(contactId, "Jane Smith")))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(request(HttpMethod.PUT, "/dav/" + username + "/addressbooks/" + slug + "/" + contactId + ".vcf")
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.parseMediaType("text/vcard"))
+                        .content(vcard(contactId, "Jane Jones")))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(request(HttpMethod.valueOf("REPORT"), "/dav/" + username + "/addressbooks/" + slug + "/")
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.APPLICATION_XML)
+                        .content(addressBookQueryXml()))
+                .andExpect(status().isMultiStatus())
+                .andExpect(content().string(containsString("FN:Jane Jones")))
+                .andExpect(content().string(not(containsString("FN:Jane Smith"))));
+    }
+
+    @Test
+    void deleteRemovesContactResource() throws Exception {
+        String username = createUser();
+        String slug = createAddressBook(username);
+        String contactId = UUID.randomUUID().toString();
+
+        mockMvc.perform(request(HttpMethod.PUT, "/dav/" + username + "/addressbooks/" + slug + "/" + contactId + ".vcf")
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.parseMediaType("text/vcard"))
+                        .content(vcard(contactId, "Jane Smith")))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(request(HttpMethod.DELETE, "/dav/" + username + "/addressbooks/" + slug + "/" + contactId + ".vcf")
+                        .with(httpBasic(username, "password123")))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(request(HttpMethod.valueOf("REPORT"), "/dav/" + username + "/addressbooks/" + slug + "/")
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.APPLICATION_XML)
+                        .content("""
+                                <C:addressbook-multiget xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav">
+                                  <D:prop><C:address-data/></D:prop>
+                                  <D:href>/dav/%s/addressbooks/%s/%s.vcf</D:href>
+                                </C:addressbook-multiget>
+                                """.formatted(username, slug, contactId)))
+                .andExpect(status().isMultiStatus())
+                .andExpect(content().string(containsString("HTTP/1.1 404 Not Found")));
+    }
+
     private String createUser() throws Exception {
         String username = "user-" + UUID.randomUUID().toString().substring(0, 8);
         mockMvc.perform(post("/api/auth/register")
@@ -230,5 +286,26 @@ class CardDavControllerTests {
                 .andExpect(status().isOk())
                 .andReturn();
         return com.jayway.jsonpath.JsonPath.read(result.getResponse().getContentAsString(), "$.id");
+    }
+
+    private String addressBookQueryXml() {
+        return """
+                <C:addressbook-query xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:carddav">
+                  <D:prop>
+                    <D:getetag/>
+                    <C:address-data/>
+                  </D:prop>
+                </C:addressbook-query>
+                """;
+    }
+
+    private String vcard(String contactId, String fullName) {
+        return """
+                BEGIN:VCARD
+                VERSION:3.0
+                UID:%s
+                FN:%s
+                END:VCARD
+                """.formatted(contactId, fullName);
     }
 }
