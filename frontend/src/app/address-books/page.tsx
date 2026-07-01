@@ -255,7 +255,7 @@ export default function AddressBooksPage() {
                         <span className="app-table-subtext">{coverage}% have email, phone, or organisation</span>
                       </td>
                       <td className="govuk-table__cell">{formatDate(book.updatedAt)}</td>
-                      <td className="govuk-table__cell app-break-word app-monospace">{book.carddavUrl}</td>
+                      <td className="govuk-table__cell app-break-word">{book.carddavUrl}</td>
                       <td className="govuk-table__cell">
                         <div className="app-table-actions">
                           <Link className="govuk-link" href={`/address-books/${book.id}`}>Open</Link>

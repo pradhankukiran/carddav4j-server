@@ -21,33 +21,36 @@ export function AppHeader() {
   const pathname = usePathname();
 
   return (
-    <header className="govuk-header app-header" role="banner" data-module="govuk-header">
-      <div className="govuk-header__container govuk-width-container app-header__container">
-        <div className="govuk-header__content app-header__content">
-          <Link
-            href="/address-books"
-            className="govuk-header__link govuk-header__service-name app-header__service-name"
-          >
-            CardDAV4J
-          </Link>
-          <nav aria-label="Primary navigation" className="app-header__nav">
-            <ul className="govuk-header__navigation app-header__navigation" id="navigation">
+    <section className="govuk-service-navigation" aria-label="Service information" data-module="govuk-service-navigation">
+      <div className="govuk-width-container">
+        <div className="govuk-service-navigation__container">
+          <span className="govuk-service-navigation__service-name">
+            <Link href="/address-books" className="govuk-service-navigation__link">
+              CardDAV4J
+            </Link>
+          </span>
+          <nav aria-label="Primary navigation" className="govuk-service-navigation__wrapper">
+            <ul className="govuk-service-navigation__list" id="navigation">
               {navItems.map((item) => {
                 const active = isActive(pathname, item.href);
 
                 return (
                   <li
-                    className={`govuk-header__navigation-item${
-                      active ? " govuk-header__navigation-item--active" : ""
+                    className={`govuk-service-navigation__item${
+                      active ? " govuk-service-navigation__item--active" : ""
                     }`}
                     key={item.href}
                   >
                     <Link
-                      className="govuk-header__link"
+                      className="govuk-service-navigation__link"
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                     >
-                      {item.label}
+                      {active ? (
+                        <strong className="govuk-service-navigation__active-fallback">{item.label}</strong>
+                      ) : (
+                        item.label
+                      )}
                     </Link>
                   </li>
                 );
@@ -56,6 +59,6 @@ export function AppHeader() {
           </nav>
         </div>
       </div>
-    </header>
+    </section>
   );
 }

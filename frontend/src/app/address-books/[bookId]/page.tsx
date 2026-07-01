@@ -125,7 +125,7 @@ export default function AddressBookContactsPage() {
         <div className="app-page-heading__title">
           <h1 className="govuk-heading-l govuk-!-margin-bottom-1">{book?.displayName ?? "Address book"}</h1>
           {book?.description ? <p className="govuk-body govuk-!-margin-bottom-1">{book.description}</p> : null}
-          {book?.carddavUrl ? <p className="govuk-body app-meta app-break-word app-monospace">{book.carddavUrl}</p> : null}
+          {book?.carddavUrl ? <p className="govuk-body app-meta app-break-word">{book.carddavUrl}</p> : null}
         </div>
         <div className="app-page-heading__actions">
           <Link className="govuk-button" href={`/address-books/${encodeURIComponent(bookId)}/contacts/new`}>
@@ -206,11 +206,11 @@ export default function AddressBookContactsPage() {
           <dl className="app-kv-list">
             <div>
               <dt>Collection URL</dt>
-              <dd className="app-break-word app-monospace">{book?.carddavUrl ?? "Loading"}</dd>
+              <dd className="app-break-word">{book?.carddavUrl ?? "Loading"}</dd>
             </div>
             <div>
               <dt>Resource pattern</dt>
-              <dd className="app-break-word app-monospace">{book ? `${book.carddavUrl}{contactId}.vcf` : "Loading"}</dd>
+              <dd className="app-break-word">{book ? `${book.carddavUrl}{contactId}.vcf` : "Loading"}</dd>
             </div>
           </dl>
         </section>
@@ -294,7 +294,7 @@ export default function AddressBookContactsPage() {
                         <strong>{filled}/4</strong>
                         <span className="app-table-subtext">{contact.notes ? "Has notes" : "No notes"}</span>
                       </td>
-                      <td className="govuk-table__cell app-monospace">
+                      <td className="govuk-table__cell">
                         {compactId(contact.id)}
                         <span className="app-table-subtext">{contact.etag}</span>
                       </td>

@@ -111,7 +111,7 @@ export default function CardDavSettingsPage() {
           <dl className="app-kv-list">
             <div>
               <dt>Server</dt>
-              <dd className="app-break-word app-monospace">{api.baseUrl}</dd>
+              <dd className="app-break-word">{api.baseUrl}</dd>
             </div>
             <div>
               <dt>Username</dt>
@@ -119,7 +119,7 @@ export default function CardDavSettingsPage() {
             </div>
             <div>
               <dt>Discovery URL</dt>
-              <dd className="app-break-word app-monospace">{discoveryUrl}</dd>
+              <dd className="app-break-word">{discoveryUrl}</dd>
             </div>
           </dl>
         </section>
@@ -182,8 +182,8 @@ export default function CardDavSettingsPage() {
                       <span className="app-table-subtext">{book.slug}</span>
                     </th>
                     <td className="govuk-table__cell">{book.contactCount}</td>
-                    <td className="govuk-table__cell app-break-word app-monospace">{book.carddavUrl}</td>
-                    <td className="govuk-table__cell app-break-word app-monospace">{`${book.carddavUrl}{contactId}.vcf`}</td>
+                    <td className="govuk-table__cell app-break-word">{book.carddavUrl}</td>
+                    <td className="govuk-table__cell app-break-word">{`${book.carddavUrl}{contactId}.vcf`}</td>
                   </tr>
                 ))}
               </tbody>
@@ -202,7 +202,7 @@ export default function CardDavSettingsPage() {
         <dl className="govuk-summary-list">
           <div className="govuk-summary-list__row">
             <dt className="govuk-summary-list__key">Server</dt>
-            <dd className="govuk-summary-list__value app-break-word app-monospace">{api.baseUrl}</dd>
+            <dd className="govuk-summary-list__value app-break-word">{api.baseUrl}</dd>
           </div>
           <div className="govuk-summary-list__row">
             <dt className="govuk-summary-list__key">Username</dt>
@@ -210,7 +210,7 @@ export default function CardDavSettingsPage() {
           </div>
           <div className="govuk-summary-list__row">
             <dt className="govuk-summary-list__key">Discovery URL</dt>
-            <dd className="govuk-summary-list__value app-break-word app-monospace">{discoveryUrl}</dd>
+            <dd className="govuk-summary-list__value app-break-word">{discoveryUrl}</dd>
           </div>
         </dl>
       </section>
