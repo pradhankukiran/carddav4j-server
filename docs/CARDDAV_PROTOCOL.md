@@ -4,6 +4,8 @@
 
 This document defines the CardDAV behavior needed for a useful demo. The goal is practical client interoperability, not complete RFC coverage on day one.
 
+Current implementation status: core server methods are implemented and covered by automated Spring MVC tests. Manual Thunderbird testing is still pending.
+
 ## Related Standards
 
 - WebDAV provides remote resource management over HTTP.
@@ -39,6 +41,8 @@ DAV: 1, 3, addressbook
 Allow: OPTIONS, PROPFIND, REPORT, PUT, DELETE, MKCOL
 ```
 
+Implemented.
+
 ### PROPFIND
 
 Used by clients to discover principals, address books, resource properties, ETags, and display names.
@@ -61,6 +65,14 @@ Important properties:
 - `addressbook-home-set`
 - `supported-address-data`
 
+Implemented for:
+
+- `/dav/{username}/`
+- `/dav/{username}/addressbooks/`
+- `/dav/{username}/addressbooks/{bookSlug}/`
+
+The implementation returns practical discovery properties; it does not yet do full request-property filtering.
+
 ### REPORT addressbook-query
 
 Used to search or list contacts from an address book.
@@ -74,6 +86,8 @@ MVP behavior:
 
 Must return `207 Multi-Status`.
 
+Implemented for address book collections. Current behavior returns all contacts in the address book with ETag, content type, content length, and vCard address data.
+
 ### REPORT addressbook-multiget
 
 Used to fetch specific contacts by URL.
@@ -83,6 +97,8 @@ MVP behavior:
 - Parse requested `href` values.
 - Return each existing contact with ETag and vCard data.
 - Return `404` status entries for missing contacts if the client expects multistatus entries.
+
+Implemented. Requested contact hrefs are parsed and missing contacts return per-resource `404` entries inside the `207 Multi-Status` response.
 
 ### PUT
 
@@ -98,6 +114,8 @@ Rules:
 - Use `201 Created` for new contact.
 - Use `204 No Content` for update.
 
+Implemented for `.vcf` contact resources. The server requires exactly one vCard and rewrites the vCard UID to match the contact id from the URL.
+
 ### DELETE
 
 Used to delete one `.vcf` contact resource.
@@ -109,11 +127,13 @@ Rules:
 - Delete file.
 - Return `204 No Content`.
 
+Implemented for `.vcf` contact resources.
+
 ### MKCOL
 
 Used to create address book collections.
 
-For first version, prefer creating address books through REST/UI. Add MKCOL support only if a client requires it.
+Implemented for `/dav/{username}/addressbooks/{bookSlug}/`. The display name defaults to the slug.
 
 ## ETags
 
@@ -152,4 +172,3 @@ Optional:
 
 - Apple Contacts
 - Evolution Contacts
-

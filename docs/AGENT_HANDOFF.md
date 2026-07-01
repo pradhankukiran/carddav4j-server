@@ -30,15 +30,15 @@ carddav4j-server/
   docs/
 ```
 
-The backend skeleton, auth, filesystem storage, REST address book/contact APIs, and Next.js frontend UI now exist. Next implement Phase 6 CardDAV core:
+The backend skeleton, auth, filesystem storage, REST address book/contact APIs, Next.js frontend UI, and automated CardDAV core now exist.
 
-1. Add DAV route handling under `/dav`.
-2. Implement `OPTIONS`.
-3. Implement `PROPFIND` discovery responses.
-4. Implement `REPORT addressbook-query`.
-5. Implement `REPORT addressbook-multiget`.
-6. Implement CardDAV `PUT` and `DELETE`.
-7. Smoke test with Thunderbird.
+Next recommended work:
+
+1. Smoke test CardDAV with Thunderbird.
+2. Fix any client-specific discovery or XML compatibility gaps.
+3. Deploy backend to Railway with a persistent volume.
+4. Deploy frontend to Vercel.
+5. Add client setup notes and screenshots.
 
 ## Keep Scope Tight
 
@@ -46,7 +46,7 @@ Do not start by building advanced CardDAV sync, sharing, or admin features.
 
 Build in this order:
 
-1. CardDAV methods needed by Thunderbird.
+1. Thunderbird smoke test.
 2. Deployment.
 3. Polish and tests.
 

@@ -112,7 +112,7 @@ Done when:
 
 ## Phase 6: CardDAV Core
 
-Status: next.
+Status: implemented, manual client smoke pending.
 
 Deliver:
 
@@ -127,10 +127,21 @@ Deliver:
 
 Done when:
 
+- Automated tests cover OPTIONS, PROPFIND, REPORT, PUT, DELETE, and MKCOL.
 - Thunderbird can connect and discover the address book.
 - Thunderbird can read existing contacts.
 - Thunderbird-created contact appears in storage and web UI.
 - Web UI-created contact appears in Thunderbird.
+
+Current automated coverage:
+
+- `OPTIONS` advertises DAV and allowed methods.
+- `PROPFIND` discovers principal and address book collections.
+- `REPORT addressbook-query` returns contact vCards.
+- `REPORT addressbook-multiget` returns requested contact vCards and missing-resource entries.
+- `PUT` creates and replaces `.vcf` contacts.
+- `DELETE` removes `.vcf` contacts.
+- `MKCOL` creates address book collections.
 
 ## Phase 7: Deployment
 

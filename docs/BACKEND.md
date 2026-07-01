@@ -94,6 +94,18 @@ Methods:
 - `DELETE`
 - `MKCOL`
 
+Implemented CardDAV scope:
+
+- `OPTIONS` capabilities.
+- `PROPFIND` principal and address book discovery.
+- `REPORT addressbook-query`.
+- `REPORT addressbook-multiget`.
+- `PUT` one `.vcf` contact.
+- `DELETE` one `.vcf` contact.
+- `MKCOL` one address book collection.
+
+Manual Thunderbird validation is still pending.
+
 ## Error Model
 
 REST errors should return JSON problem-style responses:
@@ -126,4 +138,3 @@ Target client tests:
 - Thunderbird can create contact.
 - Thunderbird can edit contact.
 - Thunderbird can delete contact.
-

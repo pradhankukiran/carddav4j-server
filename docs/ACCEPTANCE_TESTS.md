@@ -43,6 +43,8 @@ npm run build
 
 ## CardDAV Flow With Thunderbird
 
+Automated backend coverage exists for the protocol operations, but this manual client test is still required before calling the demo fully client-compatible.
+
 1. Open Thunderbird Address Book.
 2. Add CardDAV address book.
 3. Use backend CardDAV URL:
@@ -82,6 +84,25 @@ Expected:
 4. Fetch again.
 5. ETag must be different.
 
+## Automated CardDAV Checks
+
+Run:
+
+```bash
+cd backend
+./mvnw -Dtest=CardDavControllerTests test
+```
+
+Expected:
+
+- `OPTIONS` returns DAV capabilities.
+- `PROPFIND` discovers the principal and address books.
+- `REPORT addressbook-query` returns vCard data.
+- `REPORT addressbook-multiget` returns requested contacts and missing-resource statuses.
+- `PUT` creates and updates contacts.
+- `DELETE` removes contacts.
+- `MKCOL` creates address books.
+
 ## Deployment Checks
 
 1. Backend deploys to Railway.
@@ -101,4 +122,3 @@ The project is demo-ready when:
 - backend is deployed with persistent storage
 - frontend is deployed separately
 - README explains how to run and test it
-
