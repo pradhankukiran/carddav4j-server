@@ -8,7 +8,8 @@ import java.util.List;
 record CardDavPath(
         String username,
         String addressBookSlug,
-        String contactId
+        String contactId,
+        boolean addressBooksHome
 ) {
     static CardDavPath parse(String requestUri) {
         String path = requestUri == null ? "" : requestUri;
@@ -23,24 +24,29 @@ record CardDavPath(
                 .toList();
 
         if (segments.isEmpty() || !"dav".equals(segments.getFirst())) {
-            return new CardDavPath(null, null, null);
+            return new CardDavPath(null, null, null, false);
         }
 
         String username = segments.size() > 1 ? segments.get(1) : null;
+        boolean addressBooksHome = segments.size() == 3 && "addressbooks".equals(segments.get(2));
         String addressBookSlug = segments.size() > 3 && "addressbooks".equals(segments.get(2))
                 ? segments.get(3)
                 : null;
         String contactId = segments.size() > 4 ? removeVcfSuffix(segments.get(4)) : null;
 
-        return new CardDavPath(username, addressBookSlug, contactId);
+        return new CardDavPath(username, addressBookSlug, contactId, addressBooksHome);
     }
 
     boolean isPrincipal() {
-        return username != null && addressBookSlug == null && contactId == null;
+        return username != null && addressBookSlug == null && contactId == null && !addressBooksHome;
     }
 
     boolean isAddressBookCollection() {
         return username != null && addressBookSlug != null && contactId == null;
+    }
+
+    boolean isAddressBooksHome() {
+        return username != null && addressBooksHome;
     }
 
     boolean isContactResource() {
