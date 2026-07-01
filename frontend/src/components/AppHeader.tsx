@@ -26,7 +26,6 @@ export function AppHeader() {
         <div className="govuk-header__container govuk-width-container">
           <div className="govuk-header__logo">
             <Link href="/address-books" className="govuk-header__homepage-link">
-              <span className="app-header-wordmark">GOV.UK</span>
               <span className="govuk-header__product-name">CardDAV4J</span>
             </Link>
           </div>
