@@ -61,6 +61,9 @@ public class CardDavController {
         if ("DELETE".equals(request.getMethod())) {
             return delete(request, principal);
         }
+        if ("MKCOL".equals(request.getMethod())) {
+            return mkcol(request, principal);
+        }
 
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .headers(davHeaders())
@@ -168,6 +171,25 @@ public class CardDavController {
 
         contactRepository.delete(path.username(), path.addressBookSlug(), path.contactId());
         return ResponseEntity.noContent()
+                .headers(davHeaders())
+                .build();
+    }
+
+    private ResponseEntity<String> mkcol(HttpServletRequest request, Principal principal) {
+        CardDavPath path = CardDavPath.parse(request.getRequestURI());
+        if (!principal.getName().equals(path.username())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .headers(davHeaders())
+                    .body("");
+        }
+        if (!path.isAddressBookCollection()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .headers(davHeaders())
+                    .body("");
+        }
+
+        addressBookService.create(path.username(), path.addressBookSlug(), path.addressBookSlug(), null);
+        return ResponseEntity.status(HttpStatus.CREATED)
                 .headers(davHeaders())
                 .build();
     }

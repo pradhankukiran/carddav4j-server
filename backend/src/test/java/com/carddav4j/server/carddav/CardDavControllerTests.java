@@ -238,6 +238,29 @@ class CardDavControllerTests {
                 .andExpect(content().string(containsString("HTTP/1.1 404 Not Found")));
     }
 
+    @Test
+    void mkcolCreatesAddressBookCollection() throws Exception {
+        String username = createUser();
+        String slug = "work-" + UUID.randomUUID().toString().substring(0, 8);
+
+        mockMvc.perform(request(HttpMethod.valueOf("MKCOL"), "/dav/" + username + "/addressbooks/" + slug + "/")
+                        .with(httpBasic(username, "password123")))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(request(HttpMethod.valueOf("PROPFIND"), "/dav/" + username + "/addressbooks/")
+                        .with(httpBasic(username, "password123"))
+                        .header("Depth", "1")
+                        .contentType(MediaType.APPLICATION_XML)
+                        .content("""
+                                <D:propfind xmlns:D="DAV:">
+                                  <D:prop><D:displayname/></D:prop>
+                                </D:propfind>
+                                """))
+                .andExpect(status().isMultiStatus())
+                .andExpect(content().string(containsString("<D:href>/dav/" + username + "/addressbooks/" + slug + "/</D:href>")))
+                .andExpect(content().string(containsString("<D:displayname>" + slug + "</D:displayname>")));
+    }
+
     private String createUser() throws Exception {
         String username = "user-" + UUID.randomUUID().toString().substring(0, 8);
         mockMvc.perform(post("/api/auth/register")
