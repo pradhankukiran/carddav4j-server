@@ -239,6 +239,85 @@ class CardDavControllerTests {
     }
 
     @Test
+    void putHonorsIfNoneMatchForCreateOnlyRequests() throws Exception {
+        String username = createUser();
+        String slug = createAddressBook(username);
+        String contactId = UUID.randomUUID().toString();
+
+        mockMvc.perform(request(HttpMethod.PUT, contactHref(username, slug, contactId))
+                        .with(httpBasic(username, "password123"))
+                        .header("If-None-Match", "*")
+                        .contentType(MediaType.parseMediaType("text/vcard"))
+                        .content(vcard(contactId, "Jane Smith")))
+                .andExpect(status().isCreated())
+                .andExpect(header().exists("ETag"));
+
+        mockMvc.perform(request(HttpMethod.PUT, contactHref(username, slug, contactId))
+                        .with(httpBasic(username, "password123"))
+                        .header("If-None-Match", "*")
+                        .contentType(MediaType.parseMediaType("text/vcard"))
+                        .content(vcard(contactId, "Jane Jones")))
+                .andExpect(status().isPreconditionFailed());
+    }
+
+    @Test
+    void putHonorsIfMatchForStaleUpdateProtection() throws Exception {
+        String username = createUser();
+        String slug = createAddressBook(username);
+        String contactId = UUID.randomUUID().toString();
+        String href = contactHref(username, slug, contactId);
+
+        MvcResult createResult = mockMvc.perform(request(HttpMethod.PUT, href)
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.parseMediaType("text/vcard"))
+                        .content(vcard(contactId, "Jane Smith")))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String etag = createResult.getResponse().getHeader("ETag");
+
+        mockMvc.perform(request(HttpMethod.PUT, href)
+                        .with(httpBasic(username, "password123"))
+                        .header("If-Match", "\"stale\"")
+                        .contentType(MediaType.parseMediaType("text/vcard"))
+                        .content(vcard(contactId, "Jane Stale")))
+                .andExpect(status().isPreconditionFailed());
+
+        mockMvc.perform(request(HttpMethod.PUT, href)
+                        .with(httpBasic(username, "password123"))
+                        .header("If-Match", etag)
+                        .contentType(MediaType.parseMediaType("text/vcard"))
+                        .content(vcard(contactId, "Jane Jones")))
+                .andExpect(status().isNoContent())
+                .andExpect(header().exists("ETag"));
+    }
+
+    @Test
+    void deleteHonorsIfMatchForStaleDeleteProtection() throws Exception {
+        String username = createUser();
+        String slug = createAddressBook(username);
+        String contactId = UUID.randomUUID().toString();
+        String href = contactHref(username, slug, contactId);
+
+        MvcResult createResult = mockMvc.perform(request(HttpMethod.PUT, href)
+                        .with(httpBasic(username, "password123"))
+                        .contentType(MediaType.parseMediaType("text/vcard"))
+                        .content(vcard(contactId, "Jane Smith")))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String etag = createResult.getResponse().getHeader("ETag");
+
+        mockMvc.perform(request(HttpMethod.DELETE, href)
+                        .with(httpBasic(username, "password123"))
+                        .header("If-Match", "\"stale\""))
+                .andExpect(status().isPreconditionFailed());
+
+        mockMvc.perform(request(HttpMethod.DELETE, href)
+                        .with(httpBasic(username, "password123"))
+                        .header("If-Match", etag))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
     void mkcolCreatesAddressBookCollection() throws Exception {
         String username = createUser();
         String slug = "work-" + UUID.randomUUID().toString().substring(0, 8);
@@ -330,5 +409,9 @@ class CardDavControllerTests {
                 FN:%s
                 END:VCARD
                 """.formatted(contactId, fullName);
+    }
+
+    private String contactHref(String username, String slug, String contactId) {
+        return "/dav/" + username + "/addressbooks/" + slug + "/" + contactId + ".vcf";
     }
 }

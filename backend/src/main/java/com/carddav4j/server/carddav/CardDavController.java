@@ -3,6 +3,7 @@ package com.carddav4j.server.carddav;
 import com.carddav4j.server.addressbook.AddressBookResponse;
 import com.carddav4j.server.addressbook.AddressBookService;
 import com.carddav4j.server.contacts.ContactRepository;
+import com.carddav4j.server.contacts.ContactResource;
 import com.carddav4j.server.contacts.VCardContactMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
@@ -146,12 +147,19 @@ public class CardDavController {
         }
 
         addressBookService.getMetadata(path.username(), path.addressBookSlug());
-        boolean existed = contactRepository.findById(path.username(), path.addressBookSlug(), path.contactId()).isPresent();
-        String vcard = contactMapper.ensureSingleUidAndWrite(readBody(request), path.contactId());
-        contactRepository.save(path.username(), path.addressBookSlug(), path.contactId(), vcard);
+        ContactResource existing = contactRepository.findById(path.username(), path.addressBookSlug(), path.contactId())
+                .orElse(null);
+        ResponseEntity<String> preconditionFailure = rejectFailedPreconditions(request, existing);
+        if (preconditionFailure != null) {
+            return preconditionFailure;
+        }
 
-        return ResponseEntity.status(existed ? HttpStatus.NO_CONTENT : HttpStatus.CREATED)
+        String vcard = contactMapper.ensureSingleUidAndWrite(readBody(request), path.contactId());
+        ContactResource saved = contactRepository.save(path.username(), path.addressBookSlug(), path.contactId(), vcard);
+
+        return ResponseEntity.status(existing == null ? HttpStatus.CREATED : HttpStatus.NO_CONTENT)
                 .headers(davHeaders())
+                .eTag(saved.etag())
                 .build();
     }
 
@@ -163,10 +171,16 @@ public class CardDavController {
         }
 
         addressBookService.getMetadata(path.username(), path.addressBookSlug());
-        if (contactRepository.findById(path.username(), path.addressBookSlug(), path.contactId()).isEmpty()) {
+        ContactResource existing = contactRepository.findById(path.username(), path.addressBookSlug(), path.contactId())
+                .orElse(null);
+        if (existing == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .headers(davHeaders())
                     .body("");
+        }
+        ResponseEntity<String> preconditionFailure = rejectFailedPreconditions(request, existing);
+        if (preconditionFailure != null) {
+            return preconditionFailure;
         }
 
         contactRepository.delete(path.username(), path.addressBookSlug(), path.contactId());
@@ -205,6 +219,42 @@ public class CardDavController {
         return contactRepository.findById(hrefPath.username(), hrefPath.addressBookSlug(), hrefPath.contactId())
                 .map(contact -> CardDavContactReportItem.found(href, contact))
                 .orElseGet(() -> CardDavContactReportItem.missing(href));
+    }
+
+    private ResponseEntity<String> rejectFailedPreconditions(HttpServletRequest request, ContactResource existing) {
+        String ifMatch = request.getHeader(HttpHeaders.IF_MATCH);
+        if (ifMatch != null && !etagListMatches(ifMatch, existing)) {
+            return preconditionFailed();
+        }
+
+        String ifNoneMatch = request.getHeader(HttpHeaders.IF_NONE_MATCH);
+        if (ifNoneMatch != null && etagListMatches(ifNoneMatch, existing)) {
+            return preconditionFailed();
+        }
+
+        return null;
+    }
+
+    private boolean etagListMatches(String header, ContactResource existing) {
+        if (header.isBlank()) {
+            return false;
+        }
+        for (String candidate : header.split(",")) {
+            String etag = candidate.trim();
+            if ("*".equals(etag)) {
+                return existing != null;
+            }
+            if (existing != null && existing.etag().equals(etag)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private ResponseEntity<String> preconditionFailed() {
+        return ResponseEntity.status(HttpStatus.PRECONDITION_FAILED)
+                .headers(davHeaders())
+                .body("");
     }
 
     private ResponseEntity<String> rejectNonOwnedContactPath(CardDavPath path, Principal principal) {
