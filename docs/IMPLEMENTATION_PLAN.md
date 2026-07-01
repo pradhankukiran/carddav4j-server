@@ -120,6 +120,7 @@ Deliver:
 - `PROPFIND`.
 - `REPORT addressbook-query`.
 - `REPORT addressbook-multiget`.
+- `REPORT sync-collection`.
 - `PUT`.
 - `DELETE`.
 - CardDAV URL generation.
@@ -139,9 +140,11 @@ Current automated coverage:
 - `PROPFIND` discovers principal and address book collections.
 - `REPORT addressbook-query` returns contact vCards.
 - `REPORT addressbook-multiget` returns requested contact vCards and missing-resource entries.
-- `PUT` creates and replaces `.vcf` contacts.
-- `DELETE` removes `.vcf` contacts.
+- `REPORT sync-collection` returns contacts for missing or stale tokens and only the token for current tokens.
+- `PUT` creates and replaces `.vcf` contacts, including `If-Match` and `If-None-Match` checks.
+- `DELETE` removes `.vcf` contacts, including `If-Match` and `If-None-Match` checks.
 - `MKCOL` creates address book collections.
+- `PROPFIND` returns richer address book metadata and groups unsupported requested properties separately.
 
 ## Phase 7: Deployment
 

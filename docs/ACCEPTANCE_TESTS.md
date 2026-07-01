@@ -97,10 +97,12 @@ Expected:
 
 - `OPTIONS` returns DAV capabilities.
 - `PROPFIND` discovers the principal and address books.
+- `PROPFIND` returns requested address book metadata and separates unsupported requested properties.
 - `REPORT addressbook-query` returns vCard data.
 - `REPORT addressbook-multiget` returns requested contacts and missing-resource statuses.
-- `PUT` creates and updates contacts.
-- `DELETE` removes contacts.
+- `REPORT sync-collection` returns contacts for first sync and only a token for an unchanged follow-up sync.
+- `PUT` creates and updates contacts, including conditional `If-Match` and `If-None-Match` behavior.
+- `DELETE` removes contacts, including stale ETag protection.
 - `MKCOL` creates address books.
 
 ## Deployment Checks

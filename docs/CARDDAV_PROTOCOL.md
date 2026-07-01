@@ -64,6 +64,11 @@ Important properties:
 - `current-user-principal`
 - `addressbook-home-set`
 - `supported-address-data`
+- `supported-report-set`
+- `sync-token`
+- `getctag`
+- `addressbook-description`
+- `max-resource-size`
 
 Implemented for:
 
@@ -71,7 +76,7 @@ Implemented for:
 - `/dav/{username}/addressbooks/`
 - `/dav/{username}/addressbooks/{bookSlug}/`
 
-The implementation returns practical discovery properties; it does not yet do full request-property filtering.
+The implementation handles requested properties from the PROPFIND body. Available requested properties are grouped in a `200 OK` propstat, and unknown or unsupported requested properties are grouped in a separate `404 Not Found` propstat.
 
 ### REPORT addressbook-query
 
@@ -100,6 +105,18 @@ MVP behavior:
 
 Implemented. Requested contact hrefs are parsed and missing contacts return per-resource `404` entries inside the `207 Multi-Status` response.
 
+### REPORT sync-collection
+
+Used by clients to ask for changes since a previous sync token.
+
+Implemented with a simple collection-token model:
+
+- The response includes a root-level `sync-token`.
+- If the client sends no token or a stale token, the server returns all current contacts.
+- If the client sends the current token, the server returns no contact payloads and only returns the current token.
+
+This is enough for practical client polling without maintaining a full per-change tombstone log yet.
+
 ### PUT
 
 Used to create or update one `.vcf` contact resource.
@@ -113,6 +130,7 @@ Rules:
 - Return new ETag.
 - Use `201 Created` for new contact.
 - Use `204 No Content` for update.
+- Respect `If-Match` and `If-None-Match` preconditions.
 
 Implemented for `.vcf` contact resources. The server requires exactly one vCard and rewrites the vCard UID to match the contact id from the URL.
 
@@ -126,6 +144,7 @@ Rules:
 - Validate write permission.
 - Delete file.
 - Return `204 No Content`.
+- Respect `If-Match` and `If-None-Match` preconditions.
 
 Implemented for `.vcf` contact resources.
 
@@ -146,6 +165,12 @@ SHA-256(file bytes + lastModifiedMillis)
 ```
 
 A simpler file-content hash is acceptable. The key rule is: any contact content change must change the ETag.
+
+Conditional requests are implemented for CardDAV writes:
+
+- `If-Match` prevents stale updates or deletes.
+- `If-None-Match: *` supports create-only PUT requests.
+- Failed preconditions return `412 Precondition Failed`.
 
 ## XML Handling
 

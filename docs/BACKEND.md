@@ -97,12 +97,15 @@ Methods:
 Implemented CardDAV scope:
 
 - `OPTIONS` capabilities.
-- `PROPFIND` principal and address book discovery.
+- `PROPFIND` principal and address book discovery with requested-property filtering.
 - `REPORT addressbook-query`.
 - `REPORT addressbook-multiget`.
-- `PUT` one `.vcf` contact.
-- `DELETE` one `.vcf` contact.
+- `REPORT sync-collection`.
+- `PUT` one `.vcf` contact with conditional request handling.
+- `DELETE` one `.vcf` contact with conditional request handling.
 - `MKCOL` one address book collection.
+
+Implemented address book metadata includes display name, supported address data, supported reports, sync token, collection tag, description, and maximum resource size.
 
 Manual Thunderbird validation is still pending.
 
