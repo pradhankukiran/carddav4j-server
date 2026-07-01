@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const navItems = [
-  { href: "/address-books", label: "Address books" },
-  { href: "/settings/carddav", label: "CardDAV settings" },
+  { href: "/address-books", label: "Operations" },
+  { href: "/settings/carddav", label: "Sync settings" },
   { href: "/login", label: "Sign in" },
 ];
 
@@ -37,7 +37,7 @@ export function AppHeader() {
           <div className="govuk-service-navigation__container">
             <span className="govuk-service-navigation__service-name">
               <Link href="/address-books" className="govuk-service-navigation__link">
-                Address book service
+                CardDAV4J console
               </Link>
             </span>
             <nav aria-label="Menu" className="govuk-service-navigation__wrapper">
