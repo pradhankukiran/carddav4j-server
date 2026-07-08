@@ -44,7 +44,6 @@ This app does not focus on an admin panel. Regular users use the UI to:
 - `backend`: Spring Boot app exposing REST and CardDAV.
 - `storage`: backend module responsible for filesystem persistence.
 - `carddav`: backend module responsible for DAV/CardDAV XML behavior.
-- `docs`: implementation notes and handoff instructions.
 
 ## Backend Quick Start
 
@@ -121,24 +120,3 @@ Storage:
 - Filesystem storage on Railway persistent volume
 - Optional H2/Postgres only for user/session metadata if needed
 - vCards remain source-of-truth files
-
-## Documentation Index
-
-- [Product Brief](docs/PRODUCT_BRIEF.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Phase 0 Foundation](docs/PHASE_0_FOUNDATION.md)
-- [Phase 1 Backend Skeleton](docs/PHASE_1_BACKEND_SKELETON.md)
-- [Phase 2 Auth And Users](docs/PHASE_2_AUTH_AND_USERS.md)
-- [Phase 3 Filesystem Storage](docs/PHASE_3_FILESYSTEM_STORAGE.md)
-- [Phase 4 REST API](docs/PHASE_4_REST_API.md)
-- [Phase 5 Frontend UI](docs/PHASE_5_FRONTEND_UI.md)
-- [Backend Module](docs/BACKEND.md)
-- [Frontend Module](docs/FRONTEND.md)
-- [CardDAV Protocol Scope](docs/CARDDAV_PROTOCOL.md)
-- [Data Model and Storage](docs/DATA_MODEL_AND_STORAGE.md)
-- [REST API Contract](docs/API_CONTRACT.md)
-- [Authentication](docs/AUTHENTICATION.md)
-- [Deployment](docs/DEPLOYMENT.md)
-- [Implementation Plan](docs/IMPLEMENTATION_PLAN.md)
-- [Acceptance Tests](docs/ACCEPTANCE_TESTS.md)
-- [Agent Handoff](docs/AGENT_HANDOFF.md)
